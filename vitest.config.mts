@@ -19,6 +19,7 @@ export default defineConfig({
       "lib/lab/**/*.test.ts",
       "lib/content/**/*.test.ts",
       "lib/permissions/**/*.test.ts",
+      "lib/repaso/**/*.test.ts",
     ],
   },
 });

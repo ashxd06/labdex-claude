@@ -4,11 +4,13 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 
-export const NAV_LINKS = [
+export const NAV_LINKS: { href: string; label: string; collapseBelowXl?: boolean }[] = [
   { href: "/contenido", label: "Contenido" },
   { href: "/laboratorio", label: "Laboratorio" },
   { href: "/calculadoras", label: "Calculadoras" },
   { href: "/reto-diario", label: "Reto diario" },
+  // En la barra horizontal solo cabe desde xl; antes de eso vive en el menú "Más".
+  { href: "/repaso", label: "Repaso", collapseBelowXl: true },
   { href: "/estudio", label: "Estudio" },
 ];
 
@@ -20,7 +22,11 @@ export function Navigation({
   orientation?: "horizontal" | "vertical";
 }) {
   const pathname = usePathname();
-  const moreActive = pathname.startsWith("/labdex-ai") || pathname.startsWith("/contenido/documentos");
+  const horizontal = orientation === "horizontal";
+  const moreActive =
+    pathname.startsWith("/labdex-ai") ||
+    pathname.startsWith("/contenido/documentos") ||
+    (horizontal && pathname.startsWith("/repaso"));
 
   return (
     <nav
@@ -38,6 +44,7 @@ export function Navigation({
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={`whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors
+              ${link.collapseBelowXl && horizontal ? "hidden xl:block" : ""}
               ${
                 isActive
                   ? "text-text bg-surface-2"
@@ -53,6 +60,19 @@ export function Navigation({
           Más <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className={`z-40 rounded-lg border border-border bg-surface p-1.5 shadow-[var(--ldx-shadow)] ${orientation === "vertical" ? "relative mt-1 ml-2" : "absolute right-0 top-full mt-2 min-w-52"}`}>
+          {horizontal && (
+            <Link
+              href="/repaso"
+              onClick={(event) => {
+                event.currentTarget.closest("details")?.removeAttribute("open");
+                onNavigate?.();
+              }}
+              aria-current={pathname.startsWith("/repaso") ? "page" : undefined}
+              className="block rounded-md px-3 py-2 text-sm text-text-muted hover:bg-surface-2 hover:text-text xl:hidden"
+            >
+              Repaso
+            </Link>
+          )}
           <Link
             href="/labdex-ai"
             onClick={(event) => {
